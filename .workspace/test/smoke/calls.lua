@@ -1,7 +1,7 @@
 -- shared/calls.lua -- payload normalisation, the expiry/fade model, and the unit
 -- state machine. All pure; no store, no network.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); mocks.install()
 dofile('config.lua')
 dofile('shared/calls.lua')
 

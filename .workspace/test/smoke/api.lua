@@ -1,7 +1,7 @@
 -- The server API end to end: recipient resolution, the single-service rule, the
 -- store's retention, and the unit state machine over the wire.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/calls.lua')
 dofile('server/store.lua')

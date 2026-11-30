@@ -1,7 +1,7 @@
 -- Dispatch delegates browser focus to kora_lib's AppShell. These checks ensure it
 -- never reaches for the global NUI focus native itself and cleans up viewing.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local mock = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local mock = mocks.install()
 local resource = arg[1] or '.'
 dofile(resource .. '/config.lua')
 

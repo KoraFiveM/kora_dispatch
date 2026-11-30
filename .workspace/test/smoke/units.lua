@@ -1,8 +1,8 @@
 -- The colleague heartbeat: what it reads, who it reaches, and when it runs at
 -- all. Every native touched here has to exist on the SERVER -- the mock
 -- deliberately omits the client-only ones so a regression fails loudly.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/calls.lua')
 dofile('server/store.lua')

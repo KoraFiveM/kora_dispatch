@@ -1,8 +1,8 @@
 -- Receiving a newly pushed dispatch call must visibly acknowledge it even with
 -- the tablet/feed hidden. Hydrating an existing backlog intentionally bypasses
 -- this client event, and duplicate pushes of the same call stay quiet.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); mocks.install()
 dofile('config.lua')
 
 local notices, refreshes, sounds = {}, 0, 0

@@ -7,10 +7,10 @@ sidebar_position: 11
 
 ## Offline smoke tests
 
-`test/run.sh` runs every file in `test/smoke/` with plain Lua (set `LUA` to pick the interpreter). It needs no FiveM and no database; `test/mocks.lua` provides host stubs and a driven clock, so expiry, fade and retention are deterministic. Suites: `api`, `call_alerts`, `call_blips`, `callbacks`, `calls`, `compat`, `exports`, `focus`, `ingress`, `response_cap`, `units`. The `exports` suite fails if an export is added or removed without updating its list. Run it from the repository root:
+`.workspace/test/run.sh` runs every file in `.workspace/test/smoke/` with plain Lua (set `LUA` to pick the interpreter). It needs no FiveM and no database; `.workspace/test/mocks.lua` provides host stubs and a driven clock, so expiry, fade and retention are deterministic. Suites: `api`, `call_alerts`, `call_blips`, `callbacks`, `calls`, `compat`, `exports`, `focus`, `ingress`, `response_cap`, `units`. The `exports` suite fails if an export is added or removed without updating its list. Run it from the repository root:
 
 ```bash
-bash test/run.sh
+bash .workspace/test/run.sh
 ```
 
 This documentation pass did not run the suite.
