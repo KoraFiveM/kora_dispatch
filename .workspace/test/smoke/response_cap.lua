@@ -3,8 +3,8 @@
 -- other transition is not -- because a unit that hit the cap must still be able
 -- to advance and clear the call holding it there. A cap that blocked `clear`
 -- would deadlock the unit permanently on its first call.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/calls.lua')
 dofile('server/store.lua')

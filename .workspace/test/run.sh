@@ -3,7 +3,7 @@
 # Exits non-zero on any failure.
 #
 # Each file loads only what it exercises, in one realm. The clock in
-# test/mocks.lua is DRIVEN rather than auto-advancing, so expiry, fade and
+# .workspace/test/mocks.lua is DRIVEN rather than auto-advancing, so expiry, fade and
 # retention are all deterministic here.
 set -uo pipefail
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,7 +14,7 @@ headers=0
 for file in "$dir"/smoke/*.lua; do
     echo "== $(basename "$file" .lua) =="
     headers=$((headers + 1))
-    if ! ( cd "$dir/.." && "$lua_bin" "$file" ); then status=1; fi
+    if ! ( cd "$dir/../.." && "$lua_bin" "$file" ); then status=1; fi
     echo
 done
 

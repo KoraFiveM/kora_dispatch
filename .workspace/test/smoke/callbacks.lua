@@ -1,6 +1,6 @@
 -- Client callbacks must retain the same department scope as live call delivery.
-local h = dofile('test/harness.lua')
-local net = dofile('test/mocks.lua').install()
+local h = dofile('.workspace/test/harness.lua')
+local net = dofile('.workspace/test/mocks.lua').install()
 dofile('config.lua'); Config.debug = false
 dofile('shared/calls.lua')
 dofile('server/store.lua')

@@ -1,6 +1,6 @@
 # kora_dispatch agent guide
 
-`kora_dispatch` is a job-agnostic Kora dispatch resource: a server-authoritative call lifecycle, a keyboard-driven alert feed, and a `kora_lib` AppShell tablet with a rendered map. Layout: `fxmanifest.lua`, `config.lua`, `shared/calls.lua` (pure call helpers), `server/` (store, recipients, api exports, ingress, units, callbacks, compat, dev commands), `client/` (state, ui, theme, blips, sync, keybinds, exports), `web/build/map/` (served map tiles; the rest of `web/` is not loaded at runtime), `test/` (offline Lua smoke tests) and `tests/` (kora_qa feature files).
+`kora_dispatch` is a job-agnostic Kora dispatch resource: a server-authoritative call lifecycle, a keyboard-driven alert feed, and a `kora_lib` AppShell tablet with a rendered map. Layout: `fxmanifest.lua`, `config.lua`, `shared/calls.lua` (pure call helpers), `server/` (store, recipients, api exports, ingress, units, callbacks, compat, dev commands), `client/` (state, ui, theme, blips, sync, keybinds, exports), `web/build/map/` (served map tiles; the rest of `web/` is not loaded at runtime), `.workspace/test/` (offline Lua smoke tests) and `tests/` (kora_qa feature files).
 
 ## Documentation
 
@@ -12,7 +12,7 @@ Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`
 
 ## Shared contribution standards
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing. Humans and agents follow
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before editing. Humans and agents follow
 the same Kora standards and self-contained local Lua checks. Preserve the domain
 constraints above and in module guides; record policy conflicts explicitly.
 

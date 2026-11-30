@@ -1,7 +1,7 @@
 -- Legacy inbound: the events a resource written against qb-policejob or
 -- qb-ambulancejob already fires, turned into real dispatch calls.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 
 -- Legacy inbound ships OFF (a job resource usually owns those event names, and

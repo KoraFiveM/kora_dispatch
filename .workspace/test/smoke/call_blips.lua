@@ -1,7 +1,7 @@
 -- Native call markers are capped, prioritised and removed when a call closes
 -- or expires. They must never create an automatic GPS route.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 
 local created, removed = {}, {}

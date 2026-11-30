@@ -1,8 +1,8 @@
 -- The published export surface. A job resource writes against these names, so an
 -- accidental rename is a breaking change for every consumer -- worth a test that
 -- fails here rather than at someone else's call site.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/calls.lua')
 dofile('server/store.lua')
