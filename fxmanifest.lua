@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'kora_dispatch'
 author 'Kora'
-version '0.2.2'
+version '1.0.0'
 description 'Job-agnostic dispatch: call lifecycle, keyboard-driven alert feed, and a tablet with a rendered map'
 
 -- Every job resource that raises calls depends on this one, so it has to be
