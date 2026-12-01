@@ -19,10 +19,6 @@ This documentation pass did not run the suite.
 
 `web/` has `pnpm typecheck` and `pnpm build` scripts. See [Installation](./installation.md) and [Troubleshooting](./troubleshooting.md) for what is actually served.
 
-## kora_qa scenarios
-
-`tests/checklist-police-and-ems.feature` holds manual QA scenarios, registered by `qa_feature 'tests/*.feature'` in `fxmanifest.lua`.
-
 ## In-game checklist
 
 The dev commands need `Config.debug` on and admin rights, see [Commands](./commands.md).
