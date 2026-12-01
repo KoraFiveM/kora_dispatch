@@ -84,7 +84,7 @@ end
 
 ---Raises a new dispatch call.
 ---
----@param payload table See docs/index.md for the full field list.
+---@param payload table See .workspace/docs/index.md for the full field list.
 ---@return integer|false callId
 ---@return integer|string recipientCount when a call was created, or the error
 function Dispatch.api.createCall(payload)

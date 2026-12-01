@@ -202,7 +202,7 @@ Config.map = {
     -- Derived by registering this tile set's landmass against the previously
     -- verified atlas set's, then VERIFIED by projecting nine known world
     -- positions and checking each against the rendered imagery -- see
-    -- docs/map.md for both the method and the numbers.
+    -- .workspace/docs/map.md for both the method and the numbers.
     calibration = {
         a = { world = { x = 195.17, y = -933.77 }, image = { x = 985.2, y = 2126.8 } }, -- Legion Square
         b = { world = { x = -220.0, y = 6355.0  }, image = { x = 890.1, y = 474.3  } }, -- Paleto Bay
