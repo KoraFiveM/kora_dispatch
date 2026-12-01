@@ -35,13 +35,13 @@ Job-agnostic dispatch for the Kora framework: a server-authoritative call lifecy
 
 Settings live in `shared/config.lua`. Debug output (and the admin development commands) is off by default.
 
-See [docs/api/index.md](docs/api/index.md) for the exports and [docs/commands.md](docs/commands.md) for the commands.
+See [docs/api/index.md](.workspace/docs/api/index.md) for the exports and [docs/commands.md](.workspace/docs/commands.md) for the commands.
 
-Full documentation: [docs/](docs/index.md).
+Full documentation: [docs/](.workspace/docs/index.md).
 
 ## Compatibility
 
-[docs/compatibility.md](docs/compatibility.md) describes the optional legacy `kora_core` alert mirror and legacy qb events for scripts that still raise those alerts.
+[docs/compatibility.md](.workspace/docs/compatibility.md) describes the optional legacy `kora_core` alert mirror and legacy qb events for scripts that still raise those alerts.
 
 ## Licence
 

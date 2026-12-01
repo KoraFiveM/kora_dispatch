@@ -32,14 +32,14 @@ h.test('no undocumented server export leaks out', function()
     end
 end)
 
-h.test('the server surface is documented in docs/index.md', function()
-    local file = assert(io.open('docs/index.md', 'r'))
+h.test('the server surface is documented in .workspace/docs/index.md', function()
+    local file = assert(io.open('.workspace/docs/index.md', 'r'))
     local docs = file:read('*a')
     file:close()
 
     for _, name in ipairs(EXPECTED) do
         h.assertTrue(docs:find('exports.kora_dispatch:' .. name, 1, true) ~= nil,
-            ('exports.kora_dispatch:%s is missing from docs/index.md'):format(name))
+            ('exports.kora_dispatch:%s is missing from .workspace/docs/index.md'):format(name))
     end
 end)
 
