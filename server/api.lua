@@ -1,6 +1,5 @@
 -- The public server API. Every export this resource publishes is defined here so
 -- the whole contract a job resource writes against is one file.
---
 -- Exports are server-side by design: a call has to be authoritative (a client
 -- must not be able to invent one, or expire someone else's), and the recipient
 -- roster only exists on the server. The only client exports are the two
@@ -15,8 +14,12 @@ Dispatch.api = {}
 ---@return table
 function Dispatch.api.toWire(call)
     local units = {}
-    for _, unit in pairs(call.units) do units[#units + 1] = unit end
-    table.sort(units, function(a, b) return a.at < b.at end)
+    for _, unit in pairs(call.units) do
+        units[#units + 1] = unit
+    end
+    table.sort(units, function(a, b)
+        return a.at < b.at
+    end)
 
     return {
         id = call.id,
@@ -89,23 +92,33 @@ end
 ---@return integer|string recipientCount when a call was created, or the error
 function Dispatch.api.createCall(payload)
     local ok, origin, trustErr = checkTrustedCaller('create')
-    if not ok then return false, trustErr end
+    if not ok then
+        return false, trustErr
+    end
 
     local normalised, err = Dispatch.calls.normalise(payload, {
         priorities = Config.priorities,
         defaultPriority = Config.defaultPriority,
     })
-    if not normalised then return false, err end
+    if not normalised then
+        return false, err
+    end
 
     local service, jobs, resolveErr = Dispatch.recipients.resolve(normalised.jobs, normalised.jobTypes)
-    if not service then return false, resolveErr end
+    if not service then
+        return false, resolveErr
+    end
 
     local call = Dispatch.store.insert(normalised, service, jobs, origin)
     local count = push(call, 'kora_dispatch:client:call')
 
     if Config.debug then
         Kora.logging.debug('api.call_created', 'Dispatch call created', {
-            callId = call.id, service = service, code = call.code or 'no-code', recipients = count, origin = tostring(origin),
+            callId = call.id,
+            service = service,
+            code = call.code or 'no-code',
+            recipients = count,
+            origin = tostring(origin),
         })
     end
 
@@ -119,10 +132,14 @@ end
 ---@return boolean ok, string|nil error
 function Dispatch.api.updateCall(id, patch)
     local ok, _, trustErr = checkTrustedCaller('update')
-    if not ok then return false, trustErr end
+    if not ok then
+        return false, trustErr
+    end
 
     local call, err = Dispatch.store.update(id, patch)
-    if not call then return false, err end
+    if not call then
+        return false, err
+    end
 
     push(call, 'kora_dispatch:client:callUpdated')
     return true
@@ -134,10 +151,14 @@ end
 ---@return boolean ok, string|nil error
 function Dispatch.api.closeCall(id, reason)
     local ok, _, trustErr = checkTrustedCaller('close')
-    if not ok then return false, trustErr end
+    if not ok then
+        return false, trustErr
+    end
 
     local call, err = Dispatch.store.close(id, reason)
-    if not call then return false, err end
+    if not call then
+        return false, err
+    end
 
     push(call, 'kora_dispatch:client:callUpdated')
     return true
@@ -174,7 +195,9 @@ end
 ---@return string|nil error
 function Dispatch.api.setUnitState(src, id, state)
     local call = Dispatch.store.get(id)
-    if not call then return false, Kora.lang('Error.no_call') end
+    if not call then
+        return false, Kora.lang('Error.no_call')
+    end
     -- Detaching is cleanup and remains valid after closure/expiry. Every other
     -- transition is a response to a live incident and must fail closed here,
     -- regardless of what an older client happens to render.
@@ -183,9 +206,15 @@ function Dispatch.api.setUnitState(src, id, state)
     end
 
     local unit = Dispatch.recipients.unitOf(src)
-    if not unit then return false, Kora.lang('Error.off_duty') end
-    if not Dispatch.access.allowed(unit.job, unit.jobType) then return false, Kora.lang('Error.unavailable_job') end
-    if unit.jobType ~= call.service then return false, Kora.lang('Error.wrong_service') end
+    if not unit then
+        return false, Kora.lang('Error.off_duty')
+    end
+    if not Dispatch.access.allowed(unit.job, unit.jobType) then
+        return false, Kora.lang('Error.unavailable_job')
+    end
+    if unit.jobType ~= call.service then
+        return false, Kora.lang('Error.wrong_service')
+    end
 
     -- Service alone is not enough. A call raised against `jobs = {'police'}`
     -- never reached the sheriff's department, so a deputy must not be able to
@@ -193,9 +222,14 @@ function Dispatch.api.setUnitState(src, id, state)
     -- never told about the incident.
     local invited = false
     for _, jobName in ipairs(call.jobs) do
-        if jobName == unit.job then invited = true break end
+        if jobName == unit.job then
+            invited = true
+            break
+        end
     end
-    if not invited then return false, Kora.lang('Error.not_invited') end
+    if not invited then
+        return false, Kora.lang('Error.not_invited')
+    end
 
     local existing = call.units[tostring(src)]
 
@@ -212,21 +246,24 @@ function Dispatch.api.setUnitState(src, id, state)
     -- inside the state walk. Advancing (on scene, clear) and detaching must
     -- always be allowed, or a unit that hit the cap could never clear the call
     -- holding it there.
-    --
     -- Enforced here rather than in store.setUnitState because the store is the
     -- low-level write and is also what detachAll and the retention sweep drive;
     -- a policy check belongs on the authoritative entry point, not under it.
     local limit = Config.dispatch and Config.dispatch.maxActiveCalls
     if target and not existing and limit and limit > 0 then
         if Dispatch.store.countAttached(src, id) >= limit then
-            return false, limit == 1
-                and Kora.lang('Error.active_call_limit_one')
-                or Kora.lang('Error.active_call_limit_many', limit)
+            return false,
+                limit == 1 and Kora.lang('Error.active_call_limit_one') or Kora.lang(
+                    'Error.active_call_limit_many',
+                    limit
+                )
         end
     end
 
     local updated, err = Dispatch.store.setUnitState(id, src, target, unit)
-    if not updated then return false, err end
+    if not updated then
+        return false, err
+    end
 
     -- A unit's first attach, at whichever state it reports (a unit already on
     -- scene attaches straight to on_scene), is the "accept", and the only
@@ -264,14 +301,20 @@ exports('getOnDutyUnits', Dispatch.api.getOnDutyUnits)
 local function detach(src, shouldDetach)
     for _, id in ipairs(Dispatch.store.detachAll(src, shouldDetach)) do
         local call = Dispatch.store.get(id)
-        if call then push(call, 'kora_dispatch:client:callUpdated') end
+        if call then
+            push(call, 'kora_dispatch:client:callUpdated')
+        end
     end
 end
 
-AddEventHandler('kora_core:server:playerDropped', function(src) detach(src) end)
+AddEventHandler('kora_core:server:playerDropped', function(src)
+    detach(src)
+end)
 
 AddEventHandler('QBCore:Server:SetDuty', function(src, onDuty)
-    if not onDuty then detach(src) end
+    if not onDuty then
+        detach(src)
+    end
 end)
 
 -- A unit that changed job is no longer a responder for calls its new job was
@@ -279,10 +322,14 @@ end)
 -- the same job name, so they leave every attachment alone.
 AddEventHandler('QBCore:Server:OnJobUpdate', function(src, job)
     local name = type(job) == 'table' and job.name or nil
-    if type(src) ~= 'number' or type(name) ~= 'string' then return end
+    if type(src) ~= 'number' or type(name) ~= 'string' then
+        return
+    end
     detach(src, function(call)
         for _, jobName in ipairs(call.jobs or {}) do
-            if jobName == name then return false end
+            if jobName == name then
+                return false
+            end
         end
         return true
     end)

@@ -1,10 +1,8 @@
 -- Keyboard control of the feed.
---
 -- The design goal is that a player never has to open anything to work a call:
 -- select with Page Up/Down, press Home to accept, press it again as you arrive,
 -- again to clear. The tablet is for when you want the map, not a step in the
 -- normal flow.
---
 -- Every bind goes through Kora.keybind.add, so all of them appear in FiveM's own
 -- key-binding settings and every player can rebind them.
 
@@ -23,7 +21,9 @@ Kora.keybind.add({
     description = Kora.lang('Keybind.previous'),
     defaultKey = Config.keybinds.previous,
     onPressed = function()
-        if not feedActive() then return end
+        if not feedActive() then
+            return
+        end
         Dispatch.state.moveSelection(-1)
         Dispatch.ui.render()
     end,
@@ -34,7 +34,9 @@ Kora.keybind.add({
     description = Kora.lang('Keybind.next'),
     defaultKey = Config.keybinds.next,
     onPressed = function()
-        if not feedActive() then return end
+        if not feedActive() then
+            return
+        end
         Dispatch.state.moveSelection(1)
         Dispatch.ui.render()
     end,
@@ -45,7 +47,9 @@ Kora.keybind.add({
     description = Kora.lang('Keybind.respond'),
     defaultKey = Config.keybinds.respond,
     onPressed = function()
-        if not feedActive() then return end
+        if not feedActive() then
+            return
+        end
 
         local call = Dispatch.state.selected()
         -- With nothing selected, respond to the newest live call. Pressing
@@ -53,7 +57,9 @@ Kora.keybind.add({
         -- and requiring a select first would make it two keys every time.
         if not call then
             call = Dispatch.state.live(1)[1]
-            if not call then return end
+            if not call then
+                return
+            end
             Dispatch.state.select(call.id)
             Dispatch.ui.render()
         end
@@ -68,11 +74,15 @@ Kora.keybind.add({
             local state, reason = Kora.callback.trigger('kora_dispatch:respond', call.id)
 
             if state == false then
-                if reason then Kora.notify.send({ message = reason, type = 'error' }) end
+                if reason then
+                    Kora.notify.send({ message = reason, type = 'error' })
+                end
                 return
             end
 
-            if state == nil then return end
+            if state == nil then
+                return
+            end
 
             -- Accepting routes you there; clearing drops the route. Both are the
             -- action the player just took, so neither needs a second keypress.
@@ -90,7 +100,9 @@ Kora.keybind.add({
     description = Kora.lang('Keybind.toggle'),
     defaultKey = Config.keybinds.toggle,
     onPressed = function()
-        if not Dispatch.state.isActive() then return end
+        if not Dispatch.state.isActive() then
+            return
+        end
 
         -- With the tablet open, this key means "get the dispatch UI off my
         -- screen" -- so it closes the tablet (which is what holds NUI focus)
@@ -116,9 +128,15 @@ Kora.keybind.add({
 local function warnIfOffDuty()
     local job = exports.kora_core:getPlayerData({ 'job' })
     local jobType = job and job.type
-    if not jobType or jobType == 'none' or jobType == 'civ' then return end
-    if not Dispatch.access.allowed(job.name, jobType) then return end
-    if job.onduty then return end
+    if not jobType or jobType == 'none' or jobType == 'civ' then
+        return
+    end
+    if not Dispatch.access.allowed(job.name, jobType) then
+        return
+    end
+    if job.onduty then
+        return
+    end
 
     Kora.notify.send({
         message = Kora.lang('Notification.off_duty'),
@@ -131,7 +149,9 @@ Kora.keybind.add({
     description = Kora.lang('Keybind.tablet'),
     defaultKey = Config.keybinds.tablet,
     onPressed = function()
-        if not Dispatch.state.isActive() then return warnIfOffDuty() end
+        if not Dispatch.state.isActive() then
+            return warnIfOffDuty()
+        end
         Dispatch.ui.setTablet(not Dispatch.state.data.tabletOpen)
     end,
 })
@@ -142,15 +162,22 @@ Kora.keybind.add({
 -- changes nothing.
 RegisterCommand('dispatchcoords', function()
     local coords = Kora.cache.coords()
-    if not coords then return end
+    if not coords then
+        return
+    end
 
     local calibration = Config.map.calibration
     local a, b = calibration.a, calibration.b
     local scaleX = (b.image.x - a.image.x) / (b.world.x - a.world.x)
     local scaleY = (b.image.y - a.image.y) / (b.world.y - a.world.y)
 
-    print(('[kora_dispatch] world (%.2f, %.2f, %.2f)  ->  map pixel (%.1f, %.1f)'):format(
-        coords.x, coords.y, coords.z,
-        a.image.x + (coords.x - a.world.x) * scaleX,
-        a.image.y + (coords.y - a.world.y) * scaleY))
+    print(
+        ('[kora_dispatch] world (%.2f, %.2f, %.2f)  ->  map pixel (%.1f, %.1f)'):format(
+            coords.x,
+            coords.y,
+            coords.z,
+            a.image.x + (coords.x - a.world.x) * scaleX,
+            a.image.y + (coords.y - a.world.y) * scaleY
+        )
+    )
 end, false)
