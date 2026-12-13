@@ -1,5 +1,4 @@
 -- The client-side exports: presentation only.
---
 -- Everything that creates or mutates a call is a SERVER export (server/api.lua)
 -- -- a client must not be able to invent an incident or expire someone else's.
 -- What genuinely belongs here is the part that is per-player by nature: which
@@ -22,15 +21,23 @@ end)
 ---@param options { position: string|nil, maxVisible: integer|nil, hidden: boolean|nil }
 ---@return boolean
 exports('setUiOptions', function(options)
-    if type(options) ~= 'table' then return false end
+    if type(options) ~= 'table' then
+        return false
+    end
 
     local S = Dispatch.state.data
     S.config = S.config or {}
     S.config.feed = S.config.feed or {}
 
-    if type(options.position) == 'string' then S.config.feed.position = options.position end
-    if tonumber(options.maxVisible) then S.config.feed.maxVisible = math.floor(options.maxVisible) end
-    if options.hidden ~= nil then Dispatch.state.setHidden(options.hidden) end
+    if type(options.position) == 'string' then
+        S.config.feed.position = options.position
+    end
+    if tonumber(options.maxVisible) then
+        S.config.feed.maxVisible = math.floor(options.maxVisible)
+    end
+    if options.hidden ~= nil then
+        Dispatch.state.setHidden(options.hidden)
+    end
 
     Dispatch.ui.render()
     return true

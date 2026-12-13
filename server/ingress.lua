@@ -12,11 +12,15 @@ local registeredCount = 0
 local lastRequestAt = {}
 
 local function removeDefinition(key)
-    if not definitions[key] then return end
+    if not definitions[key] then
+        return
+    end
     definitions[key] = nil
     registeredCount = registeredCount - 1
 
-    for _, byType in pairs(lastRequestAt) do byType[key] = nil end
+    for _, byType in pairs(lastRequestAt) do
+        byType[key] = nil
+    end
 end
 
 local ownership = Kora.resources.serverRegistry(removeDefinition)
@@ -25,23 +29,31 @@ local ownership = Kora.resources.serverRegistry(removeDefinition)
 ---@return table
 local function copyList(value)
     local result = {}
-    for index, entry in ipairs(value or {}) do result[index] = entry end
+    for index, entry in ipairs(value or {}) do
+        result[index] = entry
+    end
     return result
 end
 
 ---@param definition table
 ---@return table|nil definition, string|nil error
 local function normaliseDefinition(definition)
-    if type(definition) ~= 'table' then return nil, 'definition must be a table' end
+    if type(definition) ~= 'table' then
+        return nil, 'definition must be a table'
+    end
 
     local payload, err = Dispatch.calls.normalise(definition, {
         priorities = Config.priorities,
         defaultPriority = Config.defaultPriority,
     })
-    if not payload then return nil, err end
+    if not payload then
+        return nil, err
+    end
 
     local cooldown = tonumber(definition.cooldown) or Config.ingress.defaultCooldown
-    if not Kora.util.isFiniteNumber(cooldown) then return nil, 'cooldown must be a finite number' end
+    if not Kora.util.isFiniteNumber(cooldown) then
+        return nil, 'cooldown must be a finite number'
+    end
     cooldown = math.floor(cooldown)
     if cooldown < Config.ingress.minimumCooldown then
         return nil, ('cooldown must be at least %dms'):format(Config.ingress.minimumCooldown)
@@ -60,8 +72,10 @@ local function normaliseDefinition(definition)
     if payload.data then
         local data = {}
         for key, value in pairs(payload.data) do
-            if type(key) == 'string' and (type(value) == 'string' or type(value) == 'number'
-                or type(value) == 'boolean') then
+            if
+                type(key) == 'string'
+                and (type(value) == 'string' or type(value) == 'number' or type(value) == 'boolean')
+            then
                 data[key] = value
             end
         end
@@ -73,8 +87,10 @@ local function normaliseDefinition(definition)
         payload.sound = nil
     end
 
-    if definition.requiredJobType ~= nil and (type(definition.requiredJobType) ~= 'string'
-        or definition.requiredJobType == '') then
+    if
+        definition.requiredJobType ~= nil
+        and (type(definition.requiredJobType) ~= 'string' or definition.requiredJobType == '')
+    then
         return nil, 'requiredJobType must be a non-empty string'
     end
 
@@ -93,7 +109,9 @@ function Dispatch.ingress.register(key, definition, owner)
     end
 
     owner = owner or GetInvokingResource() or GetCurrentResourceName()
-    if type(owner) ~= 'string' or owner == '' then return false, 'alert owner is unavailable' end
+    if type(owner) ~= 'string' or owner == '' then
+        return false, 'alert owner is unavailable'
+    end
     if Config.trustedCallers and Config.trustedCallers[owner] ~= true then
         return false, ('resource %q is not allowed to register player alerts'):format(owner)
     end
@@ -107,11 +125,15 @@ function Dispatch.ingress.register(key, definition, owner)
     end
 
     local normalised, err = normaliseDefinition(definition)
-    if not normalised then return false, err end
+    if not normalised then
+        return false, err
+    end
 
     normalised.owner = owner
     definitions[key] = normalised
-    if not existing then registeredCount = registeredCount + 1 end
+    if not existing then
+        registeredCount = registeredCount + 1
+    end
     ownership.track(owner, key)
     return true
 end
@@ -120,7 +142,9 @@ end
 ---@return table|nil coords
 local function coordsOfSource(src)
     local ped = GetPlayerPed(src)
-    if not ped or ped == 0 or not DoesEntityExist(ped) then return nil end
+    if not ped or ped == 0 or not DoesEntityExist(ped) then
+        return nil
+    end
     return Dispatch.calls.toCoords(GetEntityCoords(ped))
 end
 
@@ -137,7 +161,9 @@ function Dispatch.ingress.create(src, key)
     src = math.floor(src)
 
     local definition = definitions[key]
-    if not definition then return false, 'unknown player alert type' end
+    if not definition then
+        return false, 'unknown player alert type'
+    end
 
     local caller = GetInvokingResource() or GetCurrentResourceName()
     if definition.owner ~= caller then
@@ -156,11 +182,15 @@ function Dispatch.ingress.create(src, key)
     local last = byType and byType[key]
     if last then
         local remaining = definition.cooldown - (now - last)
-        if remaining > 0 then return false, 'player alert is cooling down', remaining end
+        if remaining > 0 then
+            return false, 'player alert is cooling down', remaining
+        end
     end
 
     local coords = coordsOfSource(src)
-    if not coords then return false, 'reporter entity is unavailable' end
+    if not coords then
+        return false, 'reporter entity is unavailable'
+    end
 
     -- Consume the request window before the bounded live-call scan. A caller at
     -- capacity must not be able to hammer that scan every network packet; this
@@ -176,7 +206,9 @@ function Dispatch.ingress.create(src, key)
     end
 
     local data = {}
-    for field, value in pairs(definition.data or {}) do data[field] = value end
+    for field, value in pairs(definition.data or {}) do
+        data[field] = value
+    end
     data.incident = key
     data.reporter = src
 
@@ -195,7 +227,9 @@ function Dispatch.ingress.create(src, key)
     }
 
     local callId, result = Dispatch.api.createCall(payload)
-    if not callId then return false, result end
+    if not callId then
+        return false, result
+    end
     return callId, result
 end
 
@@ -207,9 +241,15 @@ exports('registerPlayerAlert', function(key, definition)
 end)
 exports('createPlayerCall', Dispatch.ingress.create)
 
-AddEventHandler('playerDropped', function() lastRequestAt[source] = nil end)
-AddEventHandler('kora_core:server:playerDropped', function(src) lastRequestAt[src] = nil end)
+AddEventHandler('playerDropped', function()
+    lastRequestAt[source] = nil
+end)
+AddEventHandler('kora_core:server:playerDropped', function(src)
+    lastRequestAt[src] = nil
+end)
 
 -- Test seams: reset only transient cooldowns. Definitions are resource-owned
 -- registrations and intentionally survive store resets.
-function Dispatch.ingress._resetCooldowns() lastRequestAt = {} end
+function Dispatch.ingress._resetCooldowns()
+    lastRequestAt = {}
+end

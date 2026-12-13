@@ -6,27 +6,25 @@ Dispatch = Dispatch or {}
 Dispatch.state = {}
 
 -- Server clock minus client clock.
---
 -- GetGameTimer() is NOT a shared clock: on the server it counts server uptime,
 -- on a client it counts that client's own session. Every timestamp on a call
 -- (createdAt/expiresAt) is stamped with the SERVER's, so comparing one against a
 -- local GetGameTimer() is meaningless -- depending on which process started
 -- first, every call would read as either permanently live or already expired.
---
 -- The server sends its own clock with each push; the offset learned from that is
 -- what makes Dispatch.state.now() comparable with a call's timestamps.
 local clockOffset = 0
 
 local S = {
-    service = nil,      -- our job type, nil when off duty
-    unit = nil,         -- our own roster record
-    config = nil,       -- service label/accent/priorities/feed/map, from the server
-    calls = {},         -- id -> wire call
-    order = {},         -- call ids, newest first
-    selected = nil,     -- currently highlighted call id
-    hidden = false,     -- feed toggled off by the player
+    service = nil, -- our job type, nil when off duty
+    unit = nil, -- our own roster record
+    config = nil, -- service label/accent/priorities/feed/map, from the server
+    calls = {}, -- id -> wire call
+    order = {}, -- call ids, newest first
+    selected = nil, -- currently highlighted call id
+    hidden = false, -- feed toggled off by the player
     tabletOpen = false,
-    units = {},         -- colleague snapshots from the heartbeat
+    units = {}, -- colleague snapshots from the heartbeat
 }
 
 Dispatch.state.data = S
@@ -34,7 +32,9 @@ Dispatch.state.data = S
 ---Records the server clock reported alongside a push.
 ---@param serverNow integer|nil
 function Dispatch.state.syncClock(serverNow)
-    if type(serverNow) ~= 'number' then return end
+    if type(serverNow) ~= 'number' then
+        return
+    end
     clockOffset = serverNow - GetGameTimer()
 end
 
@@ -60,10 +60,14 @@ end
 ---backlog.
 local function reorder()
     local order = {}
-    for id in pairs(S.calls) do order[#order + 1] = id end
+    for id in pairs(S.calls) do
+        order[#order + 1] = id
+    end
     table.sort(order, function(a, b)
         local ca, cb = S.calls[a], S.calls[b]
-        if ca.createdAt == cb.createdAt then return a > b end
+        if ca.createdAt == cb.createdAt then
+            return a > b
+        end
         return ca.createdAt > cb.createdAt
     end)
 
@@ -71,12 +75,16 @@ local function reorder()
     if #order > limit then
         local now = Dispatch.state.now()
         for index = #order, 1, -1 do
-            if #order <= limit then break end
+            if #order <= limit then
+                break
+            end
             local id = order[index]
             local call = S.calls[id]
             if call.closedAt or now >= call.expiresAt then
                 S.calls[id] = nil
-                if S.selected == id then S.selected = nil end
+                if S.selected == id then
+                    S.selected = nil
+                end
                 table.remove(order, index)
             end
         end
@@ -87,7 +95,9 @@ end
 
 ---@param call table
 function Dispatch.state.upsert(call)
-    if type(call) ~= 'table' or not call.id then return end
+    if type(call) ~= 'table' or not call.id then
+        return
+    end
     local isNew = S.calls[call.id] == nil
     S.calls[call.id] = call
     -- Reordered on every upsert, not only on insert: an update is also the
@@ -99,12 +109,16 @@ end
 ---@param calls table[]
 function Dispatch.state.replaceAll(calls)
     S.calls = {}
-    for _, call in ipairs(calls or {}) do S.calls[call.id] = call end
+    for _, call in ipairs(calls or {}) do
+        S.calls[call.id] = call
+    end
     reorder()
 
     -- A selection that no longer exists would leave the respond keybind acting
     -- on nothing with no visible reason why.
-    if S.selected and not S.calls[S.selected] then S.selected = nil end
+    if S.selected and not S.calls[S.selected] then
+        S.selected = nil
+    end
 end
 
 ---@param id integer
@@ -122,9 +136,13 @@ end
 ---@param call table
 ---@return string|nil
 function Dispatch.state.myStateOn(call)
-    if not call or not S.unit then return nil end
+    if not call or not S.unit then
+        return nil
+    end
     for _, unit in ipairs(call.units or {}) do
-        if unit.src == S.unit.src then return unit.state end
+        if unit.src == S.unit.src then
+            return unit.state
+        end
     end
     return nil
 end
@@ -138,12 +156,17 @@ end
 ---@param delta integer
 ---@return table|nil call
 function Dispatch.state.moveSelection(delta)
-    if #S.order == 0 then return nil end
+    if #S.order == 0 then
+        return nil
+    end
 
     local index
     if S.selected then
         for i, id in ipairs(S.order) do
-            if id == S.selected then index = i break end
+            if id == S.selected then
+                index = i
+                break
+            end
         end
     end
     if not index then
@@ -173,7 +196,9 @@ function Dispatch.state.live(limit)
         local call = S.calls[id]
         if not call.closedAt and now < call.expiresAt then
             out[#out + 1] = call
-            if limit and #out >= limit then break end
+            if limit and #out >= limit then
+                break
+            end
         end
     end
     return out
@@ -182,7 +207,9 @@ end
 ---@return table[] every known call, newest first
 function Dispatch.state.all()
     local out = {}
-    for _, id in ipairs(S.order) do out[#out + 1] = S.calls[id] end
+    for _, id in ipairs(S.order) do
+        out[#out + 1] = S.calls[id]
+    end
     return out
 end
 

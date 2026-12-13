@@ -1,8 +1,6 @@
 -- Colleague positions for the tablet map.
---
 -- Two decisions worth stating up front, because both are the difference between
 -- this being free and this being a per-frame tax on every client:
---
 -- 1. Positions are read SERVER-side. Under OneSync the server can read a
 --    networked ped's coordinates directly, so no client runs a loop, no client
 --    sends its position, and there is no round trip. kora_ambulance's /911e already
@@ -24,7 +22,6 @@ local viewers = {}
 -- instead), so calling it here would throw the moment any unit got into a
 -- vehicle -- taking the whole heartbeat down and leaving every tablet with an
 -- empty map for reasons nothing would explain.
---
 -- Type is the better fit anyway: the UI wants "what shape is this unit" at a
 -- glance, not GTA's 22-way commercial/industrial/utility taxonomy.
 local ICON_FOR_TYPE = {
@@ -55,12 +52,16 @@ end
 ---@return table|nil
 local function snapshot(unit)
     local ped = GetPlayerPed(unit.src)
-    if not ped or ped == 0 then return nil end
+    if not ped or ped == 0 then
+        return nil
+    end
 
     local coords = GetEntityCoords(ped)
     -- A ped that has not finished streaming in sits at the origin. Publishing
     -- that would park every joining colleague on the map at (0,0) in the ocean.
-    if coords.x == 0.0 and coords.y == 0.0 then return nil end
+    if coords.x == 0.0 and coords.y == 0.0 then
+        return nil
+    end
 
     local vehicle = GetVehiclePedIsIn(ped, false)
     local inVehicle = vehicle and vehicle ~= 0 and DoesEntityExist(vehicle)
@@ -137,9 +138,12 @@ function Dispatch.units.tick()
     local watchersByService = {}
     for src, service in pairs(viewers) do
         local job = exports.kora_core:getJob(src)
-        if not job or (job.type or 'none') ~= service
+        if
+            not job
+            or (job.type or 'none') ~= service
             or not Dispatch.access.allowed(job.name, job.type)
-            or (not job.onduty and (Config.access or {}).requireOnDuty ~= false) then
+            or (not job.onduty and (Config.access or {}).requireOnDuty ~= false)
+        then
             viewers[src] = nil
         else
             watchersByService[service] = watchersByService[service] or {}
@@ -155,12 +159,18 @@ end
 ---@return integer
 function Dispatch.units.viewerCount()
     local n = 0
-    for _ in pairs(viewers) do n = n + 1 end
+    for _ in pairs(viewers) do
+        n = n + 1
+    end
     return n
 end
 
-AddEventHandler('kora_core:server:playerDropped', function(src) viewers[src] = nil end)
-AddEventHandler('playerDropped', function() viewers[source] = nil end)
+AddEventHandler('kora_core:server:playerDropped', function(src)
+    viewers[src] = nil
+end)
+AddEventHandler('playerDropped', function()
+    viewers[source] = nil
+end)
 
 CreateThread(function()
     Kora.timers.setInterval(Dispatch.units.tick, Config.units.heartbeat)

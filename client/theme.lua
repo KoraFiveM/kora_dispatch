@@ -1,5 +1,4 @@
 -- Per-service UI colour.
---
 -- The accent is applied CLIENT-side, on purpose: two players on the same server
 -- see different colours at the same moment because they belong to different
 -- services, so this can never be a server setting. A job resource calls
@@ -21,8 +20,12 @@ end
 ---The player's /theme colour, or nil to use the kora_theme server default.
 ---@return string|nil
 local function playerColour()
-    if GetResourceState('kora_theme') ~= 'started' then return nil end
-    local ok, colour = pcall(function() return exports.kora_theme:getPlayerTheme() end)
+    if GetResourceState('kora_theme') ~= 'started' then
+        return nil
+    end
+    local ok, colour = pcall(function()
+        return exports.kora_theme:getPlayerTheme()
+    end)
     return ok and isHex(colour) and colour or nil
 end
 
@@ -46,12 +49,15 @@ function Dispatch.theme.set(hex)
     -- player's /theme colour, and the feed tokens are derived from it below.
     current = hex
 
-    local ok, tokens = pcall(function() return Kora.theme.tokens(hex or playerColour()) end)
+    local ok, tokens = pcall(function()
+        return Kora.theme.tokens(hex or playerColour())
+    end)
     if not ok or type(tokens) ~= 'table' then
         return false, 'failed to derive theme tokens'
     end
 
-    currentTokens = { primary = tokens.primary, ['brand-soft'] = tokens['brand-soft'], ['brand-border'] = tokens['brand-border'] }
+    currentTokens =
+        { primary = tokens.primary, ['brand-soft'] = tokens['brand-soft'], ['brand-border'] = tokens['brand-border'] }
     Dispatch.ui.render()
     return true
 end
@@ -75,5 +81,7 @@ end
 -- A /theme change must reach the feed tokens too (the AppShell follows it on
 -- its own). Only matters while no explicit accent is pinned.
 AddEventHandler('kora_theme:playerThemeChanged', function()
-    if current == nil then Dispatch.theme.refresh() end
+    if current == nil then
+        Dispatch.theme.refresh()
+    end
 end)
