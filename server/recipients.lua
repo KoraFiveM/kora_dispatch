@@ -18,7 +18,9 @@ end
 function Dispatch.recipients.jobsOfType(jobType)
     local out = {}
     for _, record in ipairs(exports.kora_core:allShared('jobs')) do
-        if (record.type or 'none') == jobType then out[#out + 1] = record.name end
+        if (record.type or 'none') == jobType then
+            out[#out + 1] = record.name
+        end
     end
     return out
 end
@@ -72,13 +74,18 @@ function Dispatch.recipients.resolve(jobs, jobTypes)
             return nil, nil, ("no registered job carries the type '%s'"):format(jobType)
         end
         addService(jobType)
-        for _, name in ipairs(ofType) do addJob(name) end
+        for _, name in ipairs(ofType) do
+            addJob(name)
+        end
     end
 
     if #serviceList > 1 then
         table.sort(serviceList)
-        return nil, nil, ('a call targets exactly one service, got %s -- raise one call per service'):format(
-            table.concat(serviceList, ', '))
+        return nil,
+            nil,
+            ('a call targets exactly one service, got %s -- raise one call per service'):format(
+                table.concat(serviceList, ', ')
+            )
     end
 
     return serviceList[1], nameList, nil
@@ -119,11 +126,17 @@ end
 ---@return table|nil
 function Dispatch.recipients.accessUnit(src)
     local job = exports.kora_core:getJob(src)
-    if not job or not Dispatch.access.allowed(job.name, job.type) then return nil end
+    if not job or not Dispatch.access.allowed(job.name, job.type) then
+        return nil
+    end
 
     local unit = Dispatch.recipients.unitOf(src)
-    if unit then return unit end
-    if (Config.access or {}).requireOnDuty ~= false then return nil end
+    if unit then
+        return unit
+    end
+    if (Config.access or {}).requireOnDuty ~= false then
+        return nil
+    end
 
     return { src = src, job = job.name, jobLabel = job.label, jobType = job.type or 'none', onDuty = false }
 end
@@ -133,10 +146,14 @@ end
 ---@return table|nil
 function Dispatch.recipients.unitOf(src)
     local job = exports.kora_core:getJob(src)
-    if not job then return nil end
+    if not job then
+        return nil
+    end
 
     for _, unit in ipairs(exports.kora_core:getOnDutyRoster({ job = job.name })) do
-        if unit.src == src then return unit end
+        if unit.src == src then
+            return unit
+        end
     end
     return nil
 end

@@ -12,10 +12,16 @@ local HYDRATE_ATTEMPTS = 3
 local function fetch()
     for attempt = 1, HYDRATE_ATTEMPTS do
         local ok, data = pcall(Kora.callback.trigger, 'kora_dispatch:hydrate')
-        if ok then return true, data end
+        if ok then
+            return true, data
+        end
         local retryAfter = type(data) == 'string' and tonumber(data:match('retry in (%d+)ms'))
         if not retryAfter or attempt == HYDRATE_ATTEMPTS then
-            Kora.logging.error('sync.hydrate_failed', 'Hydrate failed', { error = tostring(data):match('Callback [^\n^]+') or tostring(data) })
+            Kora.logging.error(
+                'sync.hydrate_failed',
+                'Hydrate failed',
+                { error = tostring(data):match('Callback [^\n^]+') or tostring(data) }
+            )
             return false
         end
         Wait(retryAfter + 100)
@@ -30,7 +36,10 @@ local function hydrate()
     -- The player-loaded, job-update, and duty events often arrive together.
     -- A hydrate is a full replacement, so requests arriving while one is in
     -- flight collapse into a single follow-up that picks up the final state.
-    if hydrating then stale = true; return end
+    if hydrating then
+        stale = true
+        return
+    end
     hydrating = true
     local ok, data
     repeat
@@ -39,7 +48,9 @@ local function hydrate()
     until not stale
     hydrating = false
     -- A failed fetch says nothing about our service: keep what is on screen.
-    if not ok then return end
+    if not ok then
+        return
+    end
 
     if type(data) ~= 'table' or not data.service then
         -- Tablet first: it reads the state that setService(nil) is about to
@@ -61,21 +72,28 @@ local function hydrate()
     Dispatch.ui.render()
 end
 
-Dispatch.hydrate = function() CreateThread(hydrate) end
+Dispatch.hydrate = function()
+    CreateThread(hydrate)
+end
 
 RegisterNetEvent('kora_dispatch:client:call', function(call, serverNow)
-    if not Dispatch.state.isActive() then return end
+    if not Dispatch.state.isActive() then
+        return
+    end
     Dispatch.state.syncClock(serverNow)
 
     local isNew = Dispatch.state.upsert(call)
     Dispatch.blip.refreshCalls()
     Dispatch.ui.render()
 
-    if not isNew then return end
+    if not isNew then
+        return
+    end
 
     if Config.alerts and Config.alerts.notify then
         Kora.notify.send({
-            title = call.code and Kora.lang('Notification.dispatch_code', call.code) or Kora.lang('Notification.new_call'),
+            title = call.code and Kora.lang('Notification.dispatch_code', call.code)
+                or Kora.lang('Notification.new_call'),
             message = call.title or call.message or Kora.lang('Notification.waiting'),
             type = call.priority == 1 and 'error' or (call.priority == 2 and 'warning' or 'info'),
             duration = Config.alerts.duration,
@@ -85,7 +103,9 @@ RegisterNetEvent('kora_dispatch:client:call', function(call, serverNow)
 
     -- Hiding the feed is a presentation preference, not an acknowledgement:
     -- the new-call toast and native map marker above still reach the officer.
-    if Dispatch.state.data.hidden then return end
+    if Dispatch.state.data.hidden then
+        return
+    end
 
     -- A call may carry its own tone; otherwise the service's; otherwise the
     -- fallback. Most specific first, so a silent alarm can sound different from
@@ -98,7 +118,9 @@ RegisterNetEvent('kora_dispatch:client:call', function(call, serverNow)
 end)
 
 RegisterNetEvent('kora_dispatch:client:callUpdated', function(call, serverNow)
-    if not Dispatch.state.isActive() then return end
+    if not Dispatch.state.isActive() then
+        return
+    end
     Dispatch.state.syncClock(serverNow)
     Dispatch.state.upsert(call)
     Dispatch.blip.onCallChanged(call)
@@ -106,16 +128,26 @@ RegisterNetEvent('kora_dispatch:client:callUpdated', function(call, serverNow)
 end)
 
 RegisterNetEvent('kora_dispatch:client:units', function(units)
-    if not Dispatch.state.isActive() then return end
+    if not Dispatch.state.isActive() then
+        return
+    end
     Dispatch.state.setUnits(units)
     -- Only the tablet draws colleague markers, so a heartbeat arriving with the
     -- tablet closed is stored and not re-rendered.
-    if Dispatch.state.data.tabletOpen then Dispatch.ui.render() end
+    if Dispatch.state.data.tabletOpen then
+        Dispatch.ui.render()
+    end
 end)
 
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() Dispatch.hydrate() end)
-RegisterNetEvent('QBCore:Client:OnJobUpdate', function() Dispatch.hydrate() end)
-RegisterNetEvent('QBCore:Client:SetDuty', function() Dispatch.hydrate() end)
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    Dispatch.hydrate()
+end)
+RegisterNetEvent('QBCore:Client:OnJobUpdate', function()
+    Dispatch.hydrate()
+end)
+RegisterNetEvent('QBCore:Client:SetDuty', function()
+    Dispatch.hydrate()
+end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
     Dispatch.ui.setTablet(false)
@@ -126,8 +158,13 @@ RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
 end)
 
 AddEventHandler('onClientResourceStart', function(resource)
-    if resource == 'kora_lib' then Dispatch.ui.render(); return end
-    if resource ~= GetCurrentResourceName() then return end
+    if resource == 'kora_lib' then
+        Dispatch.ui.render()
+        return
+    end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     -- A resource restart mid-session has no login event to wait for, so hydrate
     -- directly. The short wait lets kora_core's client mirror finish priming first.
     CreateThread(function()

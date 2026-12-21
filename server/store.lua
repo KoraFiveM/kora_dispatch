@@ -1,6 +1,5 @@
 -- The authoritative call registry. Everything a client sees about a call comes
 -- from here; a client never invents, mutates or expires a call locally.
---
 -- Calls are kept per SERVICE (a kora_core job type). That partitioning is not
 -- cosmetic: it is what makes "police and EMS are two separate calls" work, since
 -- each service gets its own feed, its own history and its own retention budget.
@@ -138,14 +137,21 @@ function Dispatch.store.list(service, filter)
         local call = calls[order[index]]
         if call then
             local include = true
-            if filter.activeOnly and not Dispatch.calls.isLive(call, now) then include = false end
+            if filter.activeOnly and not Dispatch.calls.isLive(call, now) then
+                include = false
+            end
             if include and filter.job then
                 include = false
                 for _, job in ipairs(call.jobs) do
-                    if job == filter.job then include = true break end
+                    if job == filter.job then
+                        include = true
+                        break
+                    end
                 end
             end
-            if include then out[#out + 1] = call end
+            if include then
+                out[#out + 1] = call
+            end
         end
     end
 
@@ -156,7 +162,9 @@ end
 ---@return string[]
 function Dispatch.store.services()
     local out = {}
-    for service in pairs(byService) do out[#out + 1] = service end
+    for service in pairs(byService) do
+        out[#out + 1] = service
+    end
     return out
 end
 
@@ -164,8 +172,13 @@ end
 ---after the fact are accepted -- id/service/jobs/createdAt are identity, and
 ---letting an update rewrite them would silently move a call between feeds.
 local PATCHABLE = {
-    code = true, title = true, message = true, priority = true,
-    icon = true, sound = true, data = true,
+    code = true,
+    title = true,
+    message = true,
+    priority = true,
+    icon = true,
+    sound = true,
+    data = true,
 }
 
 ---@param id integer
@@ -173,9 +186,15 @@ local PATCHABLE = {
 ---@return table|nil call, string|nil error
 function Dispatch.store.update(id, patch)
     local call = Dispatch.store.get(id)
-    if not call then return nil, 'no such call' end
-    if call.closedAt then return nil, 'call is closed' end
-    if type(patch) ~= 'table' then return nil, 'patch must be a table' end
+    if not call then
+        return nil, 'no such call'
+    end
+    if call.closedAt then
+        return nil, 'call is closed'
+    end
+    if type(patch) ~= 'table' then
+        return nil, 'patch must be a table'
+    end
 
     -- Validate before mutating: a half-applied patch that then errors would
     -- leave the call in a state no caller asked for.
@@ -186,11 +205,15 @@ function Dispatch.store.update(id, patch)
     local duration = patch.duration
     if duration ~= nil then
         duration = tonumber(duration)
-        if not duration or duration <= 0 then return nil, 'duration must be a positive number' end
+        if not duration or duration <= 0 then
+            return nil, 'duration must be a positive number'
+        end
     end
 
     for key, value in pairs(patch) do
-        if PATCHABLE[key] then call[key] = value end
+        if PATCHABLE[key] then
+            call[key] = value
+        end
     end
 
     if patch.coords ~= nil then
@@ -215,8 +238,12 @@ end
 ---@return table|nil call, string|nil error
 function Dispatch.store.close(id, reason)
     local call = Dispatch.store.get(id)
-    if not call then return nil, 'no such call' end
-    if call.closedAt then return call end
+    if not call then
+        return nil, 'no such call'
+    end
+    if call.closedAt then
+        return call
+    end
 
     call.closedAt = GetGameTimer()
     call.closeReason = type(reason) == 'string' and reason or nil
@@ -232,15 +259,21 @@ end
 ---@return table|nil call, string|nil error
 function Dispatch.store.setUnitState(id, src, state, unit)
     local call = Dispatch.store.get(id)
-    if not call then return nil, 'no such call' end
+    if not call then
+        return nil, 'no such call'
+    end
 
     if state == nil then
         call.units[tostring(src)] = nil
         return call
     end
 
-    if not Dispatch.calls.isLive(call, GetGameTimer()) then return nil, 'call is no longer active' end
-    if not Dispatch.calls.isValidState(state) then return nil, 'invalid unit state' end
+    if not Dispatch.calls.isLive(call, GetGameTimer()) then
+        return nil, 'call is no longer active'
+    end
+    if not Dispatch.calls.isValidState(state) then
+        return nil, 'invalid unit state'
+    end
 
     -- Keyed by STRING source. This table is json-encoded on its way to the NUI,
     -- and a sparse integer-keyed Lua table encodes as an object with string keys
@@ -298,7 +331,9 @@ function Dispatch.store.countLive()
     local count = 0
 
     for _, call in pairs(byId) do
-        if Dispatch.calls.isLive(call, now) then count = count + 1 end
+        if Dispatch.calls.isLive(call, now) then
+            count = count + 1
+        end
     end
 
     return count
@@ -326,7 +361,9 @@ end
 ---dies with the resource.
 function Dispatch.store.sweep()
     local now = GetGameTimer()
-    for service in pairs(byService) do prune(service, now) end
+    for service in pairs(byService) do
+        prune(service, now)
+    end
 end
 
 ---Test seam: wipes every call. Never called in gameplay.

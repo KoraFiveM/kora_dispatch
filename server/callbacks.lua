@@ -10,7 +10,9 @@ Dispatch = Dispatch or {}
 ---@return string|nil service, table|nil unit
 local function serviceOf(src)
     local unit = Dispatch.recipients.accessUnit(src)
-    if not unit then return nil end
+    if not unit then
+        return nil
+    end
     return unit.jobType, unit
 end
 
@@ -19,7 +21,9 @@ end
 -- backlog instead of an empty feed until the next incident.
 Kora.callback.register('kora_dispatch:hydrate', function(src)
     local service, unit = serviceOf(src)
-    if not service then return nil end
+    if not service then
+        return nil
+    end
 
     local serviceConfig = Config.services[service] or Config.defaultService
 
@@ -58,7 +62,9 @@ end, { rateLimit = { max = 5, window = 5000 } })
 -- which is what the single respond keybind sends.
 Kora.callback.register('kora_dispatch:respond', function(src, callId, state)
     local service, unit = serviceOf(src)
-    if not service or not unit.onDuty then return false, Kora.lang('Error.off_duty') end
+    if not service or not unit.onDuty then
+        return false, Kora.lang('Error.off_duty')
+    end
 
     return Dispatch.api.setUnitState(src, callId, state)
 end, { rateLimit = { max = 20, window = 5000 } })
@@ -80,7 +86,9 @@ Kora.callback.register('kora_dispatch:setViewing', function(src, viewing)
     -- roster records carry no coordinates, and handing those to the client as if
     -- they were position snapshots put `undefined` through the map projection
     -- and took the whole React tree down -- feed included -- on every open.
-    if viewing then Dispatch.units.tick() end
+    if viewing then
+        Dispatch.units.tick()
+    end
 
     return true
 end, { rateLimit = { max = 30, window = 10000 } })
@@ -88,7 +96,9 @@ end, { rateLimit = { max = 30, window = 10000 } })
 -- Full call list for the history view, including expired and closed calls.
 Kora.callback.register('kora_dispatch:getCalls', function(src, filter)
     local service, unit = serviceOf(src)
-    if not service then return {} end
+    if not service then
+        return {}
+    end
 
     filter = type(filter) == 'table' and filter or {}
     -- Bind both filters to the current unit; sharing a service does not grant
